@@ -74,7 +74,7 @@ canvas{width:100%;border-radius:12px;background:#f6f7fc;display:block}
   <div class="banner" id="bn"></div><div class="kv" id="kv"></div>
 </div></div>
 <script>
-const PRESSES=[{"n": "Yadon YS2 - 800", "b": "Yadon", "t": 800, "h0": 400, "h1": 700, "s": 400, "L": 4200, "W": 1800, "hyd": false, "c": false}, {"n": "Simpac MC2 - 500", "b": "Simpac", "t": 500, "h0": 530, "h1": 650, "s": 350, "L": 3000, "W": 1400, "hyd": false, "c": false}, {"n": "Yadon YS2 - 315", "b": "Yadon", "t": 315, "h0": 400, "h1": 700, "s": 400, "L": 2550, "W": 1350, "hyd": false, "c": false}, {"n": "Yadon YCM - 500", "b": "Yadon", "t": 500, "h0": 450, "h1": 600, "s": 300, "L": 3000, "W": 1200, "hyd": false, "c": false}, {"n": "Simpac MC2 - 200", "b": "Simpac", "t": 200, "h0": 440, "h1": 550, "s": 250, "L": 2150, "W": 900, "hyd": false, "c": false}, {"n": "Yadon YSM-400", "b": "Yadon", "t": 400, "h0": 430, "h1": 550, "s": 300, "L": 3000, "W": 1100, "hyd": false, "c": false}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true}, {"n": "J25-110", "b": "", "t": 110, "h0": 310, "h1": 400, "s": 180, "L": 1880, "W": 680, "hyd": false, "c": false}, {"n": "Yadon YC1-80", "b": "Yadon", "t": 80, "h0": 295, "h1": 375, "s": 60, "L": 1000, "W": 600, "hyd": false, "c": true}, {"n": "Yadon YS2 - 500", "b": "Yadon", "t": 500, "h0": 500, "h1": 1000, "s": 450, "L": 3000, "W": 1800, "hyd": false, "c": false}, {"n": "Yadon J25 - 200", "b": "Yadon", "t": 200, "h0": 390, "h1": 500, "s": 230, "L": 2420, "W": 840, "hyd": false, "c": false}, {"n": "Simpac CS-150", "b": "Simpac", "t": 150, "h0": 400, "h1": 500, "s": 200, "L": 1350, "W": 760, "hyd": false, "c": true}, {"n": "Yadon DA-250D -25", "b": "Yadon", "t": 250, "h0": 350, "h1": 600, "s": 200, "L": 2500, "W": 1250, "hyd": false, "c": false}, {"n": "Yadon YC1-125", "b": "Yadon", "t": 125, "h0": 280, "h1": 370, "s": 180, "L": 1300, "W": 720, "hyd": false, "c": true}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true}, {"n": "Yadon YC1-110", "b": "Yadon", "t": 110, "h0": 315, "h1": 405, "s": 70, "L": 1150, "W": 680, "hyd": false, "c": true}, {"n": "Yadon JH21-110", "b": "Yadon", "t": 110, "h0": 260, "h1": 350, "s": 160, "L": 1100, "W": 680, "hyd": false, "c": true}, {"n": "Simpac CS-110", "b": "Simpac", "t": 110, "h0": 350, "h1": 450, "s": 180, "L": 1100, "W": 680, "hyd": false, "c": true}, {"n": "AR-SAN 450 (gidravlik)", "b": "AR-SAN", "t": 450, "h0": 440, "h1": 900, "s": 200, "L": 1195, "W": 1140, "hyd": true, "c": false}];
+const PRESSES=[{"n": "Yadon YS2 - 800", "b": "Yadon", "t": 800, "h0": 400, "h1": 700, "s": 400, "L": 4200, "W": 1800, "hyd": false, "c": false, "UL": 4200, "UW": 1800}, {"n": "Simpac MC2 - 500", "b": "Simpac", "t": 500, "h0": 530, "h1": 650, "s": 350, "L": 3000, "W": 1400, "hyd": false, "c": false, "UL": 2900, "UW": 1300}, {"n": "Yadon YS2 - 315", "b": "Yadon", "t": 315, "h0": 400, "h1": 700, "s": 400, "L": 2550, "W": 1350, "hyd": false, "c": false, "UL": 2550, "UW": 1350}, {"n": "Yadon YCM - 500", "b": "Yadon", "t": 500, "h0": 450, "h1": 600, "s": 300, "L": 3000, "W": 1200, "hyd": false, "c": false, "UL": 2700, "UW": 1100}, {"n": "Simpac MC2 - 200", "b": "Simpac", "t": 200, "h0": 440, "h1": 550, "s": 250, "L": 2150, "W": 900, "hyd": false, "c": false, "UL": 1850, "UW": 650}, {"n": "Yadon YSM-400", "b": "Yadon", "t": 400, "h0": 430, "h1": 550, "s": 300, "L": 3000, "W": 1100, "hyd": false, "c": false, "UL": 2700, "UW": 1000}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true, "UL": 700, "UW": 400}, {"n": "J25-110", "b": "", "t": 110, "h0": 310, "h1": 400, "s": 180, "L": 1880, "W": 680, "hyd": false, "c": false, "UL": 1360, "UW": 520}, {"n": "Yadon YC1-80", "b": "Yadon", "t": 80, "h0": 295, "h1": 375, "s": 60, "L": 1000, "W": 600, "hyd": false, "c": true, "UL": 560, "UW": 460}, {"n": "Yadon YS2 - 500", "b": "Yadon", "t": 500, "h0": 500, "h1": 1000, "s": 450, "L": 3000, "W": 1800, "hyd": false, "c": false, "UL": 3000, "UW": 1800}, {"n": "Yadon J25 - 200", "b": "Yadon", "t": 200, "h0": 390, "h1": 500, "s": 230, "L": 2420, "W": 840, "hyd": false, "c": false, "UL": 1850, "UW": 650}, {"n": "Simpac CS-150", "b": "Simpac", "t": 150, "h0": 400, "h1": 500, "s": 200, "L": 1350, "W": 760, "hyd": false, "c": true, "UL": 1100, "UW": 650}, {"n": "Yadon DA-250D -25", "b": "Yadon", "t": 250, "h0": 350, "h1": 600, "s": 200, "L": 2500, "W": 1250, "hyd": false, "c": false, "UL": 2300, "UW": 1200}, {"n": "Yadon YC1-125", "b": "Yadon", "t": 125, "h0": 280, "h1": 370, "s": 180, "L": 1300, "W": 720, "hyd": false, "c": true, "UL": 800, "UW": 560}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true, "UL": 800, "UW": 400}, {"n": "Yadon YC1-110", "b": "Yadon", "t": 110, "h0": 315, "h1": 405, "s": 70, "L": 1150, "W": 680, "hyd": false, "c": true, "UL": 650, "UW": 520}, {"n": "Yadon JH21-110", "b": "Yadon", "t": 110, "h0": 260, "h1": 350, "s": 160, "L": 1100, "W": 680, "hyd": false, "c": true, "UL": 620, "UW": 520}, {"n": "Simpac CS-110", "b": "Simpac", "t": 110, "h0": 350, "h1": 450, "s": 180, "L": 1100, "W": 680, "hyd": false, "c": true, "UL": 900, "UW": 550}, {"n": "AR-SAN 450 (gidravlik)", "b": "AR-SAN", "t": 450, "h0": 440, "h1": 900, "s": 200, "L": 1195, "W": 1140, "hyd": true, "c": false, "UL": null, "UW": null}];
 const $=id=>document.getElementById(id);
 const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isNaN(v)?null:v};
 const f0=v=>v==null?'—':(Math.abs(v)>=100?Math.round(v).toLocaleString('ru-RU'):String(+v.toFixed(1)));
@@ -82,6 +82,7 @@ let cur=null,filter='all',results=[];
 function check(p,L,W,H,thk,per,tau,F){
   const need=F||((thk&&per)?per*thk*tau*1.3/1000:null);
   if(L>p.L||W>p.W)return{s:'table',m:`TUSHMAYDI: stol kichik (${p.L}×${p.W} mm)`,need};
+  if(p.UL&&p.UW&&(L>p.UL||W>p.UW))return{s:'upper',m:`TUSHMAYDI: yuqori stol (polzun) kichik (${p.UL}×${p.UW} mm)`,need};
   if(H>p.h1)return{s:'tall',m:`TUSHMAYDI: qolip baland (${H} > ${p.h1} mm)`,need};
   if(need&&need>p.t)return{s:'force',m:`TUSHMAYDI: usilya yetmaydi (kerak ${need.toFixed(0)} t > press ${p.t} t)`,need};
   if(H<p.h0){const mn=p.h0-H,rec=Math.ceil(mn/10)*10;
@@ -89,8 +90,8 @@ function check(p,L,W,H,thk,per,tau,F){
     return{s:'short',m:`PLITA / PARALELKA kerak: kamida ${mn} mm (tavsiya ${rec} mm)`,rec,need};}
   return{s:'fit',m:'TUSHADI'+(need?` · kuch ${need.toFixed(0)} t / ${p.t} t`:'')+` · balandlik ${H} mm ✓`,need};
 }
-const LBL={fit:"SIG'ADI",short:'PLITA kerak',force:'TUSHMAYDI (usilya)',tall:'BALAND',table:'STOL kichik'};
-const RANK={fit:0,short:1,force:2,tall:3,table:3};
+const LBL={fit:"SIG'ADI",short:'PLITA kerak',force:'TUSHMAYDI (usilya)',tall:'BALAND',table:'STOL kichik',upper:'POLZUN kichik'};
+const RANK={fit:0,short:1,force:2,tall:3,table:3,upper:3};
 function run(){
   const L=num($('L').value),W=num($('W').value),H=num($('H').value);
   if(!L||!W||!H){alert("Uzunlik, eni va balandlikni kiriting");return}
@@ -117,16 +118,31 @@ function render(){
 /* ---------- animatsiya ---------- */
 let anim=null,A=null;
 const COL={Simpac:['#1a54be','#0e3282'],Yadon:['#e0302c','#961818']};
+
+let SND=true;try{SND=localStorage.getItem('snd')!=='0'}catch(e){}
+let AC=null;
+function tone(f,t0,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,AC.currentTime+t0+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05)}
+function beep(s){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(s==='fit'){tone(1175,0,.5,'sine',.35);tone(1568,.14,.8,'sine',.3)}            // ting ✓
+  else if(s==='short'){tone(660,0,.18,'triangle',.3);tone(660,.24,.18,'triangle',.3)} // ogohlantirish
+  else{tone(160,0,.22,'sawtooth',.28);tone(130,.28,.38,'sawtooth',.28)}              // pap ✗
+}catch(e){}}
 function openP(i){
   const {p,r}=results[i];A={p,r};
   $('mt').textContent=`${p.n} · ${p.t} t`;
   const c=r.s==='fit'?'#1e9e55':r.s==='short'?'#e8960f':'#d63a3a';
   $('bn').style.background=c;$('bn').textContent=r.m;
   const pct=r.need?Math.min(999,r.need/p.t*100):null,ok=r.need?(r.need<=p.t):null,bc=pct==null?'#98a0b4':pct<=80?'#1e9e55':pct<=100?'#e8960f':'#d63a3a';
-  $('kv').innerHTML=`<div style="font-size:15px;margin-bottom:6px">🔧 <b>Usilya (press kuchi): ${p.t} t</b></div>`+(pct==null?`<div style="font-size:12px;color:#7a859f;margin-bottom:8px">Kerakli usilyani ko'rish uchun «Kerakli usilya» ni yoki qalinlik va perimetrni kiriting</div>`:`<div style="margin-bottom:8px"><b style="color:${bc}">${ok?`✅ ${p.t} t usilya yetadi`:`❌ ${p.t} t usilya YETMAYDI`}</b><br>Qolipga kerak: <b>${(+r.need).toFixed(0)} t</b> ${cur.F?'(siz kiritdingiz)':'(hisoblandi)'} · yuklama <b style="color:${bc}">${pct.toFixed(0)}%</b><div style="height:10px;background:#e6e9f2;border-radius:6px;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${bc}"></div></div><div style="font-size:11px;color:#7a859f;margin-top:3px">80% gacha — xavfsiz · 100% gacha — zaxirasiz · undan ko'p — yetmaydi</div></div>`)+`Qolip: <b>${cur.L}×${cur.W}×${cur.H}</b> mm<br>Press balandligi: <b>${p.h0}–${p.h1}</b> mm · yurish ${p.s} mm<br>Pastki stol: <b>${f0(p.L)}×${f0(p.W)}</b> mm`;
-  $('modal').classList.add('on');cancelAnimationFrame(anim);const t0=performance.now();
+  $('kv').innerHTML=`<div style="font-size:15px;margin-bottom:6px">🔧 <b>Usilya (press kuchi): ${p.t} t</b></div>`+(pct==null?`<div style="font-size:12px;color:#7a859f;margin-bottom:8px">Kerakli usilyani ko'rish uchun «Kerakli usilya» ni yoki qalinlik va perimetrni kiriting</div>`:`<div style="margin-bottom:8px"><b style="color:${bc}">${ok?`✅ ${p.t} t usilya yetadi`:`❌ ${p.t} t usilya YETMAYDI`}</b><br>Qolipga kerak: <b>${(+r.need).toFixed(0)} t</b> ${cur.F?'(siz kiritdingiz)':'(hisoblandi)'} · yuklama <b style="color:${bc}">${pct.toFixed(0)}%</b><div style="height:10px;background:#e6e9f2;border-radius:6px;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${bc}"></div></div><div style="font-size:11px;color:#7a859f;margin-top:3px">80% gacha — xavfsiz · 100% gacha — zaxirasiz · undan ko'p — yetmaydi</div></div>`)+`Qolip: <b>${cur.L}×${cur.W}×${cur.H}</b> mm<br>Press balandligi: <b>${p.h0}–${p.h1}</b> mm · yurish ${p.s} mm<br>Pastki stol: <b>${f0(p.L)}×${f0(p.W)}</b> mm<br>Yuqori stol (polzun): <b>${f0(p.UL)}×${f0(p.UW)}</b> mm`;
+  $('modal').classList.add('on');beep(r.s);cancelAnimationFrame(anim);const t0=performance.now();
   const loop=now=>{draw(((now-t0)/1000));anim=requestAnimationFrame(loop)};anim=requestAnimationFrame(loop);
 }
+(function(){const b=document.createElement('button');b.id='snd';b.style.cssText='position:absolute;top:10px;right:56px;border:0;background:#eef1f8;border-radius:50%;width:34px;height:34px;font-size:17px;z-index:5';
+  const sh=document.querySelector('#modal .sheet');if(sh){sh.style.position=sh.style.position||'relative';sh.appendChild(b)}
+  const up=()=>{b.textContent=SND?'🔊':'🔇'};up();
+  b.onclick=()=>{SND=!SND;try{localStorage.setItem('snd',SND?'1':'0')}catch(e){}up();if(SND&&A)beep(A.r.s)};})();
 $('cl').onclick=()=>{$('modal').classList.remove('on');cancelAnimationFrame(anim)};
 $('modal').onclick=e=>{if(e.target===$('modal')){$('modal').classList.remove('on');cancelAnimationFrame(anim)}};
 const ease=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
@@ -168,7 +184,7 @@ function draw(t){
   // plita
   if(st.sp>0)rect(-cur.L/2-60+st.pdx,zb,cur.L/2+60+st.pdx,zb+st.sp,'#f2a02a','#c97a10',1);
   // qolip
-  const dc=(r.s==='table'||r.s==='tall')?['#d85a5a','#a83a3a']:['#8e97ae','#5f6880'];
+  const dc=(r.s==='table'||r.s==='tall'||r.s==='upper')?['#d85a5a','#a83a3a']:['#8e97ae','#5f6880'];
   rect(-cur.L/2,zb+st.sp,cur.L/2,zb+st.sp+cur.H,dc[0],dc[1],1);
   // slayd
   const zs=zb+st.gap;
