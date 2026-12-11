@@ -120,14 +120,22 @@ let anim=null,A=null;
 const COL={Simpac:['#1a54be','#0e3282'],Yadon:['#e0302c','#961818']};
 
 let SND=true;try{SND=localStorage.getItem('snd')!=='0'}catch(e){}
-let AC=null;
-function tone(f,t0,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,AC.currentTime+t0+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05)}
-function beep(s){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  if(s==='fit'){tone(1175,0,.5,'sine',.35);tone(1568,.14,.8,'sine',.3)}            // ting ✓
-  else if(s==='short'){tone(660,0,.18,'triangle',.3);tone(660,.24,.18,'triangle',.3)} // ogohlantirish
-  else{tone(160,0,.22,'sawtooth',.28);tone(130,.28,.38,'sawtooth',.28)}              // pap ✗
+const SR=22050,WAVS={};
+function mkwav(parts){ // parts: [f,t0,dur,type,vol]
+  const total=Math.max(...parts.map(p=>p[1]+p[2]))+0.1,n=Math.floor(total*SR),buf=new Float32Array(n);
+  parts.forEach(([f,t0,d,type,vol])=>{const i0=Math.floor(t0*SR),m=Math.floor(d*SR);
+    for(let i=0;i<m&&i0+i<n;i++){const t=i/SR,ph=(f*t)%1;let v=type==='sine'?Math.sin(2*Math.PI*ph):type==='saw'?(2*ph-1):(Math.abs(4*ph-2)-1);
+      const env=Math.min(1,i/(SR*0.008))*Math.pow(1-i/m,2);buf[i0+i]+=v*vol*env}});
+  const pcm=new Int16Array(n);for(let i=0;i<n;i++)pcm[i]=Math.max(-1,Math.min(1,buf[i]))*32000;
+  const dv=new DataView(new ArrayBuffer(44+n*2));const w=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)dv.setInt16(44+i*2,pcm[i],true);
+  return URL.createObjectURL(new Blob([dv.buffer],{type:'audio/wav'}))}
+function beep(s){if(!SND)return;try{
+  const k=s==='fit'?'fit':s==='short'?'short':'bad';
+  if(!WAVS[k])WAVS[k]=mkwav(k==='fit'?[[1175,0,.5,'sine',.5],[1568,.14,.8,'sine',.45]]:k==='short'?[[660,0,.18,'tri',.5],[660,.24,.18,'tri',.5]]:[[160,0,.22,'saw',.4],[130,.28,.38,'saw',.4]]);
+  const a=new Audio(WAVS[k]);a.volume=1;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
 }catch(e){}}
 function openP(i){
   const {p,r}=results[i];A={p,r};
