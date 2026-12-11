@@ -119,7 +119,8 @@ function render(){
 let anim=null,A=null;
 const COL={Simpac:['#1a54be','#0e3282'],Yadon:['#e0302c','#961818']};
 
-let SND=true;try{SND=localStorage.getItem('snd')!=='0'}catch(e){}
+let MODE='uz';try{MODE=localStorage.getItem('mode')||'uz'}catch(e){}
+let SND=true;
 const SR=22050,WAVS={};
 function mkwav(parts){ // parts: [f,t0,dur,type,vol]
   const total=Math.max(...parts.map(p=>p[1]+p[2]))+0.1,n=Math.floor(total*SR),buf=new Float32Array(n);
@@ -132,11 +133,46 @@ function mkwav(parts){ // parts: [f,t0,dur,type,vol]
   dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)dv.setInt16(44+i*2,pcm[i],true);
   return URL.createObjectURL(new Blob([dv.buffer],{type:'audio/wav'}))}
-function beep(s){if(!SND)return;try{
+function beep(s){if(MODE!=='beep')return;try{
   const k=s==='fit'?'fit':s==='short'?'short':'bad';
   if(!WAVS[k])WAVS[k]=mkwav(k==='fit'?[[1175,0,.5,'sine',.5],[1568,.14,.8,'sine',.45]]:k==='short'?[[660,0,.18,'tri',.5],[660,.24,.18,'tri',.5]]:[[160,0,.22,'saw',.4],[130,.28,.38,'saw',.4]]);
   const a=new Audio(WAVS[k]);a.volume=1;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
 }catch(e){}}
+
+const U1=['','bir','ikki','uch',"to'rt",'besh','olti','yetti','sakkiz',"to'qqiz"],U10=['',"o'n",'yigirma',"o'ttiz",'qirq','ellik','oltmish','yetmish','sakson',"to'qson"];
+function uzn(n){n=Math.round(n);if(n===0)return 'nol';let o=[];
+  if(n>=1000){const k=Math.floor(n/1000);o.push(k===1?'bir ming':uzn(k)+' ming');n%=1000}
+  if(n>=100){const h=Math.floor(n/100);o.push(h===1?'yuz':U1[h]+' yuz');n%=100}
+  if(n>=10){o.push(U10[Math.floor(n/10)]);n%=10}
+  if(n>0)o.push(U1[n]);return o.join(' ')}
+function script(lang){const {p,r}=A,c=cur,nu=lang==='uz'?uzn:(x=>String(Math.round(x)));let t=[];
+  if(lang==='uz'){
+    t.push(`Press: ${p.n}. Usilya ${nu(p.t)} tonna. Yopiq balandlik: eng kami ${nu(p.h0)}, eng ko'pi ${nu(p.h1)} millimetr. Slayd yurishi ${nu(p.s)} millimetr. Pastki stol: uzunligi ${nu(p.L)}, eni ${nu(p.W)}.`+(p.UL?` Yuqori stol, ya'ni polzun: uzunligi ${nu(p.UL)}, eni ${nu(p.UW)}.`:''));
+    t.push(`Qolip: uzunligi ${nu(c.L)}, eni ${nu(c.W)}, balandligi ${nu(c.H)} millimetr.`);
+    const sv={fit:`Natija: qolip tushadi.${r.need?` Kerakli usilya ${nu(r.need)} tonna, press ${nu(p.t)} tonna.`:''}`,
+      short:`Natija: qolip tushadi, lekin qo'shimcha plita yoki paralelka kerak. Kamida ${nu(p.h0-c.H)} millimetr, tavsiya ${nu(r.rec)} millimetr.`,
+      tall:`Natija: qolip tushmaydi. Qolip balandligi katta. Pressning eng katta balandligi ${nu(p.h1)} millimetr.`,
+      table:`Natija: qolip tushmaydi. Qolip o'lchami katta, pastki stol kichik.`,
+      upper:`Natija: qolip tushmaydi. Qolip o'lchami katta, yuqori stol, ya'ni polzun, kichik.`,
+      force:`Natija: qolip tushmaydi. Usilya yetmaydi. Kerak ${nu(r.need)} tonna, pressda ${nu(p.t)} tonna.`};
+    t.push(sv[r.s])}
+  else{
+    t.push(`Пресс: ${p.n}. Усилие ${p.t} тонн. Закрытая высота от ${p.h0} до ${p.h1} миллиметров. Ход ползуна ${p.s} миллиметров. Нижний стол ${p.L} на ${p.W}.`+(p.UL?` Верхний стол, ползун, ${p.UL} на ${p.UW}.`:''));
+    t.push(`Штамп: длина ${c.L}, ширина ${c.W}, высота ${c.H} миллиметров.`);
+    const sv={fit:`Результат: штамп встаёт.${r.need?` Нужное усилие ${nu(r.need)} тонн, пресс ${p.t} тонн.`:''}`,
+      short:`Результат: штамп встаёт, но нужна дополнительная плита или параллель. Минимум ${p.h0-c.H} миллиметров, рекомендуется ${r.rec} миллиметров.`,
+      tall:`Результат: штамп не встаёт. Высота штампа слишком большая. Максимальная высота пресса ${p.h1} миллиметров.`,
+      table:`Результат: штамп не встаёт. Размер штампа большой, нижний стол мал.`,
+      upper:`Результат: штамп не встаёт. Размер штампа большой, верхний стол, то есть ползун, мал.`,
+      force:`Результат: штамп не встаёт. Усилия не хватает. Нужно ${nu(r.need)} тонн, у пресса ${p.t} тонн.`};
+    t.push(sv[r.s])}
+  return t.join(' ')}
+function pickVoice(lang){const vs=speechSynthesis.getVoices();const by=re=>vs.find(v=>re.test(v.lang));
+  return lang==='ru'?by(/^ru/i):(by(/^uz/i)||by(/^tr/i)||by(/^ru/i))}
+function say(){if(!window.speechSynthesis||!A||(MODE!=='uz'&&MODE!=='ru'))return;try{
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(script(MODE));const v=pickVoice(MODE);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=MODE==='ru'?'ru-RU':'tr-TR';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 function openP(i){
   const {p,r}=results[i];A={p,r};
   $('mt').textContent=`${p.n} · ${p.t} t`;
@@ -144,13 +180,14 @@ function openP(i){
   $('bn').style.background=c;$('bn').textContent=r.m;
   const pct=r.need?Math.min(999,r.need/p.t*100):null,ok=r.need?(r.need<=p.t):null,bc=pct==null?'#98a0b4':pct<=80?'#1e9e55':pct<=100?'#e8960f':'#d63a3a';
   $('kv').innerHTML=`<div style="font-size:15px;margin-bottom:6px">🔧 <b>Usilya (press kuchi): ${p.t} t</b></div>`+(pct==null?`<div style="font-size:12px;color:#7a859f;margin-bottom:8px">Kerakli usilyani ko'rish uchun «Kerakli usilya» ni yoki qalinlik va perimetrni kiriting</div>`:`<div style="margin-bottom:8px"><b style="color:${bc}">${ok?`✅ ${p.t} t usilya yetadi`:`❌ ${p.t} t usilya YETMAYDI`}</b><br>Qolipga kerak: <b>${(+r.need).toFixed(0)} t</b> ${cur.F?'(siz kiritdingiz)':'(hisoblandi)'} · yuklama <b style="color:${bc}">${pct.toFixed(0)}%</b><div style="height:10px;background:#e6e9f2;border-radius:6px;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${bc}"></div></div><div style="font-size:11px;color:#7a859f;margin-top:3px">80% gacha — xavfsiz · 100% gacha — zaxirasiz · undan ko'p — yetmaydi</div></div>`)+`Qolip: <b>${cur.L}×${cur.W}×${cur.H}</b> mm<br>Press balandligi: <b>${p.h0}–${p.h1}</b> mm · yurish ${p.s} mm<br>Pastki stol: <b>${f0(p.L)}×${f0(p.W)}</b> mm<br>Yuqori stol (polzun): <b>${f0(p.UL)}×${f0(p.UW)}</b> mm`;
-  $('modal').classList.add('on');beep(r.s);cancelAnimationFrame(anim);const t0=performance.now();
+  $('modal').classList.add('on');beep(r.s);say();cancelAnimationFrame(anim);const t0=performance.now();
   const loop=now=>{draw(((now-t0)/1000));anim=requestAnimationFrame(loop)};anim=requestAnimationFrame(loop);
 }
-(function(){const b=document.createElement('button');b.id='snd';b.style.cssText='position:absolute;top:10px;right:56px;border:0;background:#eef1f8;border-radius:50%;width:34px;height:34px;font-size:17px;z-index:5';
+(function(){const b=document.createElement('button');b.id='snd';b.style.cssText='position:absolute;top:10px;right:56px;border:0;background:#eef1f8;border-radius:18px;height:34px;padding:0 10px;font-size:14px;font-weight:700;z-index:5';
   const sh=document.querySelector('#modal .sheet');if(sh){sh.style.position=sh.style.position||'relative';sh.appendChild(b)}
-  const up=()=>{b.textContent=SND?'🔊':'🔇'};up();
-  b.onclick=()=>{SND=!SND;try{localStorage.setItem('snd',SND?'1':'0')}catch(e){}up();if(SND&&A)beep(A.r.s)};})();
+  const L={uz:'🗣 UZ',ru:'🗣 RU',beep:'🔔',off:'🔇'},ord=['uz','ru','beep','off'];
+  const up=()=>{b.textContent=L[MODE]||L.uz};up();
+  b.onclick=()=>{MODE=ord[(ord.indexOf(MODE)+1)%4];try{localStorage.setItem('mode',MODE)}catch(e){}up();if(speechSynthesis)speechSynthesis.cancel();if(A){say();beep(A.r.s)}};})();
 $('cl').onclick=()=>{$('modal').classList.remove('on');cancelAnimationFrame(anim)};
 $('modal').onclick=e=>{if(e.target===$('modal')){$('modal').classList.remove('on');cancelAnimationFrame(anim)}};
 const ease=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
