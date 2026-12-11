@@ -167,10 +167,13 @@ function script(lang){const {p,r}=A,c=cur,nu=lang==='uz'?uzn:(x=>String(Math.rou
       force:`Результат: штамп не встаёт. Усилия не хватает. Нужно ${nu(r.need)} тонн, у пресса ${p.t} тонн.`};
     t.push(sv[r.s])}
   return t.join(' ')}
+function uz2tr(t){return t.replace(/[‘’ʻʼ`´]/g,"'").replace(/O'/g,'O').replace(/o'/g,'o').replace(/G'/g,'Ğ').replace(/g'/g,'ğ')
+  .replace(/sh/g,'ş').replace(/Sh/g,'Ş').replace(/ch/g,'ç').replace(/Ch/g,'Ç').replace(/j/g,'c').replace(/J/g,'C').replace(/x/g,'h').replace(/X/g,'H')
+  .replace(/q/g,'k').replace(/Q/g,'K').replace(/\bya'ni\b/g,'yani').replace(/'/g,'').replace(/ğ/g,'g')}
 function pickVoice(lang){const vs=speechSynthesis.getVoices();const by=re=>vs.find(v=>re.test(v.lang));
   return lang==='ru'?by(/^ru/i):(by(/^uz/i)||by(/^tr/i)||by(/^ru/i))}
 function say(){if(!window.speechSynthesis||!A||(MODE!=='uz'&&MODE!=='ru'))return;try{
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(script(MODE));const v=pickVoice(MODE);
+  speechSynthesis.cancel();const v=pickVoice(MODE);let tx=script(MODE);if(MODE==='uz'&&!(v&&/^uz/i.test(v.lang)))tx=uz2tr(tx);const u=new SpeechSynthesisUtterance(tx);
   if(v){u.voice=v;u.lang=v.lang}else u.lang=MODE==='ru'?'ru-RU':'tr-TR';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 function openP(i){
