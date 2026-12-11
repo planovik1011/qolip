@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Qolip">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Qolip tekshiruvi</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f5fa;color:#1c2333}
+header{background:#1f3864;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;font-size:12px;opacity:.75}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(20,30,60,.08);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+label{font-size:12px;color:#5a6580;display:block;margin-bottom:3px}
+input,select{width:100%;font-size:17px;padding:10px;border:1px solid #c9d1e3;border-radius:10px;background:#fff;color:#1c2333}
+input:focus,select:focus{outline:2px solid #2b5fd9;border-color:#2b5fd9}
+button.main{width:100%;margin-top:12px;padding:13px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:#2b5fd9;color:#fff}
+button.main:active{background:#1d47ad}
+.hint{font-size:12px;color:#6b7690;margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:7px 12px;border-radius:20px;font-size:13px;font-weight:600;border:1px solid #cdd5e8;background:#fff;color:#33405f}
+.chip.on{background:#1f3864;color:#fff;border-color:#1f3864}
+.p{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:#fff;margin-bottom:8px;box-shadow:0 1px 3px rgba(20,30,60,.07);border-left:6px solid #ccc}
+.p.fit{border-color:#1e9e55}.p.short{border-color:#e8960f}.p.bad{border-color:#d63a3a}
+.p .n{font-weight:700;font-size:15px}.p .d{font-size:12px;color:#5f6b86;margin-top:2px}
+.p .r{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
+.fit .r{color:#1e9e55}.short .r{color:#c27800}.bad .r{color:#d63a3a}
+.modal{position:fixed;inset:0;background:rgba(15,22,40,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:17px}
+canvas{width:100%;border-radius:12px;background:#f6f7fc;display:block}
+.banner{margin-top:8px;padding:11px;border-radius:10px;color:#fff;font-weight:700;text-align:center;font-size:15px}
+.close{float:right;border:0;background:#eef1f8;border-radius:50%;width:34px;height:34px;font-size:18px}
+.kv{font-size:13px;color:#4a5570;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><h1>📏 Qolip tekshiruvi</h1><p>Qolip pressga tushadimi? · Shtampovka bo'limi</p></header>
+<main>
+<div class="card">
+  <div class="grid">
+    <div><label>Uzunlik, mm</label><input id="L" inputmode="decimal" placeholder="850"></div>
+    <div><label>Eni, mm</label><input id="W" inputmode="decimal" placeholder="620"></div>
+    <div><label>Balandlik, mm</label><input id="H" inputmode="decimal" placeholder="420"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Material qalinligi, mm (ixtiyoriy)</label><input id="T" inputmode="decimal" placeholder="2"></div>
+    <div><label>Kesim perimetri, mm (ixtiyoriy)</label><input id="P" inputmode="decimal" placeholder="2400"></div>
+  </div>
+  <div style="margin-top:8px"><label>Kerakli usilya, tonna (bilsangiz — shuni yozing, hisoblash shart emas)</label><input id="F" inputmode="decimal" placeholder="masalan 125"></div>
+  <div style="margin-top:8px"><label>Material (qalinlik/perimetrdan hisoblash uchun)</label>
+    <select id="M"><option value="30">08КП (po'lat) τ=30</option><option value="12">Alyuminiy τ=12</option><option value="50">Nerj τ=50</option><option value="25">Latun / mis τ=25</option></select></div>
+  <button class="main" id="go">Tekshirish</button>
+  <div class="hint">Balandlik — qolipning yopiq holatdagi balandligi (die height). Kuch: perimetr × qalinlik × τ × 1,3.</div>
+</div>
+<div id="res" style="display:none">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+</main>
+<div class="modal" id="modal"><div class="sheet">
+  <button class="close" id="cl">✕</button><h2 id="mt"></h2>
+  <canvas id="cv" width="720" height="600"></canvas>
+  <div class="banner" id="bn"></div><div class="kv" id="kv"></div>
+</div></div>
+<script>
+const PRESSES=[{"n": "Yadon YS2 - 800", "b": "Yadon", "t": 800, "h0": 400, "h1": 700, "s": 400, "L": 4200, "W": 1800, "hyd": false, "c": false}, {"n": "Simpac MC2 - 500", "b": "Simpac", "t": 500, "h0": 530, "h1": 650, "s": 350, "L": 3000, "W": 1400, "hyd": false, "c": false}, {"n": "Yadon YS2 - 315", "b": "Yadon", "t": 315, "h0": 400, "h1": 700, "s": 400, "L": 2550, "W": 1350, "hyd": false, "c": false}, {"n": "Yadon YCM - 500", "b": "Yadon", "t": 500, "h0": 450, "h1": 600, "s": 300, "L": 3000, "W": 1200, "hyd": false, "c": false}, {"n": "Simpac MC2 - 200", "b": "Simpac", "t": 200, "h0": 440, "h1": 550, "s": 250, "L": 2150, "W": 900, "hyd": false, "c": false}, {"n": "Yadon YSM-400", "b": "Yadon", "t": 400, "h0": 430, "h1": 550, "s": 300, "L": 3000, "W": 1100, "hyd": false, "c": false}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true}, {"n": "J25-110", "b": "", "t": 110, "h0": 310, "h1": 400, "s": 180, "L": 1880, "W": 680, "hyd": false, "c": false}, {"n": "Yadon YC1-80", "b": "Yadon", "t": 80, "h0": 295, "h1": 375, "s": 60, "L": 1000, "W": 600, "hyd": false, "c": true}, {"n": "Yadon YS2 - 500", "b": "Yadon", "t": 500, "h0": 500, "h1": 1000, "s": 450, "L": 3000, "W": 1800, "hyd": false, "c": false}, {"n": "Yadon J25 - 200", "b": "Yadon", "t": 200, "h0": 390, "h1": 500, "s": 230, "L": 2420, "W": 840, "hyd": false, "c": false}, {"n": "Simpac CS-150", "b": "Simpac", "t": 150, "h0": 400, "h1": 500, "s": 200, "L": 1350, "W": 760, "hyd": false, "c": true}, {"n": "Yadon DA-250D -25", "b": "Yadon", "t": 250, "h0": 350, "h1": 600, "s": 200, "L": 2500, "W": 1250, "hyd": false, "c": false}, {"n": "Yadon YC1-125", "b": "Yadon", "t": 125, "h0": 280, "h1": 370, "s": 180, "L": 1300, "W": 720, "hyd": false, "c": true}, {"n": "Yadon JL21-125", "b": "Yadon", "t": 125, "h0": 310, "h1": 400, "s": 150, "L": 1100, "W": 630, "hyd": false, "c": true}, {"n": "Yadon YC1-110", "b": "Yadon", "t": 110, "h0": 315, "h1": 405, "s": 70, "L": 1150, "W": 680, "hyd": false, "c": true}, {"n": "Yadon JH21-110", "b": "Yadon", "t": 110, "h0": 260, "h1": 350, "s": 160, "L": 1100, "W": 680, "hyd": false, "c": true}, {"n": "Simpac CS-110", "b": "Simpac", "t": 110, "h0": 350, "h1": 450, "s": 180, "L": 1100, "W": 680, "hyd": false, "c": true}, {"n": "AR-SAN 450 (gidravlik)", "b": "AR-SAN", "t": 450, "h0": 440, "h1": 900, "s": 200, "L": 1195, "W": 1140, "hyd": true, "c": false}];
+const $=id=>document.getElementById(id);
+const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isNaN(v)?null:v};
+const f0=v=>v==null?'—':(Math.abs(v)>=100?Math.round(v).toLocaleString('ru-RU'):String(+v.toFixed(1)));
+let cur=null,filter='all',results=[];
+function check(p,L,W,H,thk,per,tau,F){
+  const need=F||((thk&&per)?per*thk*tau*1.3/1000:null);
+  if(L>p.L||W>p.W)return{s:'table',m:`TUSHMAYDI: stol kichik (${p.L}×${p.W} mm)`,need};
+  if(H>p.h1)return{s:'tall',m:`TUSHMAYDI: qolip baland (${H} > ${p.h1} mm)`,need};
+  if(need&&need>p.t)return{s:'force',m:`TUSHMAYDI: usilya yetmaydi (kerak ${need.toFixed(0)} t > press ${p.t} t)`,need};
+  if(H<p.h0){const mn=p.h0-H,rec=Math.ceil(mn/10)*10;
+    if(H+rec>p.h1)return{s:'tall',m:"TUSHMAYDI: plita bilan ham sig'maydi",need};
+    return{s:'short',m:`PLITA / PARALELKA kerak: kamida ${mn} mm (tavsiya ${rec} mm)`,rec,need};}
+  return{s:'fit',m:'TUSHADI'+(need?` · kuch ${need.toFixed(0)} t / ${p.t} t`:'')+` · balandlik ${H} mm ✓`,need};
+}
+const LBL={fit:"SIG'ADI",short:'PLITA kerak',force:'TUSHMAYDI (usilya)',tall:'BALAND',table:'STOL kichik'};
+const RANK={fit:0,short:1,force:2,tall:3,table:3};
+function run(){
+  const L=num($('L').value),W=num($('W').value),H=num($('H').value);
+  if(!L||!W||!H){alert("Uzunlik, eni va balandlikni kiriting");return}
+  const thk=num($('T').value),per=num($('P').value),tau=+$('M').value,F=num($('F').value);
+  try{localStorage.setItem('q',JSON.stringify({L:$('L').value,W:$('W').value,H:$('H').value,T:$('T').value,P:$('P').value,M:$('M').value,F:$('F').value}))}catch(e){}
+  cur={L,W,H,thk,per,tau,F};
+  results=PRESSES.map(p=>({p,r:check(p,L,W,H,thk,per,tau,F)}));
+  results.sort((a,b)=>RANK[a.r.s]-RANK[b.r.s]||a.p.t-b.p.t);
+  $('res').style.display='block';render();$('res').scrollIntoView({behavior:'smooth'});
+}
+function cls(s){return s==='fit'?'fit':s==='short'?'short':'bad'}
+function render(){
+  const n={fit:0,short:0,bad:0};results.forEach(x=>n[cls(x.r.s)]++);
+  const tabs=[['all','Hammasi '+results.length],['fit',"✅ Sig'adi "+n.fit],['short','🟠 Plita '+n.short],['bad','❌ Mos emas '+n.bad]];
+  $('chips').innerHTML=tabs.map(t=>`<div class="chip ${filter===t[0]?'on':''}" data-f="${t[0]}">${t[1]}</div>`).join('');
+  $('list').innerHTML=results.map((x,i)=>({x,i})).filter(o=>filter==='all'||cls(o.x.r.s)===filter).map(({x,i})=>{
+    const p=x.p,r=x.r;let t=LBL[r.s]+(r.s==='short'?` ${r.rec} mm`:'');
+    if(r.s==='fit'&&r.need)t+=` (${(r.need/p.t*100).toFixed(0)}%)`;
+    const fk=r.need?(r.need<=p.t?` · <b style="color:#1e9e55">${p.t} t yetadi</b>`:` · <b style="color:#d63a3a">${p.t} t YETMAYDI</b>`):'';
+    return `<div class="p ${cls(r.s)}" data-i="${i}"><div><div class="n">${p.n}</div><div class="d">usilya ${p.t} t${fk} · bal. ${p.h0}–${p.h1} · stol ${f0(p.L)}×${f0(p.W)}</div></div><div class="r">${t}</div></div>`}).join('');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;render()});
+  document.querySelectorAll('.p').forEach(c=>c.onclick=()=>openP(+c.dataset.i));
+}
+/* ---------- animatsiya ---------- */
+let anim=null,A=null;
+const COL={Simpac:['#1a54be','#0e3282'],Yadon:['#e0302c','#961818']};
+function openP(i){
+  const {p,r}=results[i];A={p,r};
+  $('mt').textContent=`${p.n} · ${p.t} t`;
+  const c=r.s==='fit'?'#1e9e55':r.s==='short'?'#e8960f':'#d63a3a';
+  $('bn').style.background=c;$('bn').textContent=r.m;
+  const pct=r.need?Math.min(999,r.need/p.t*100):null,ok=r.need?(r.need<=p.t):null,bc=pct==null?'#98a0b4':pct<=80?'#1e9e55':pct<=100?'#e8960f':'#d63a3a';
+  $('kv').innerHTML=`<div style="font-size:15px;margin-bottom:6px">🔧 <b>Usilya (press kuchi): ${p.t} t</b></div>`+(pct==null?`<div style="font-size:12px;color:#7a859f;margin-bottom:8px">Kerakli usilyani ko'rish uchun «Kerakli usilya» ni yoki qalinlik va perimetrni kiriting</div>`:`<div style="margin-bottom:8px"><b style="color:${bc}">${ok?`✅ ${p.t} t usilya yetadi`:`❌ ${p.t} t usilya YETMAYDI`}</b><br>Qolipga kerak: <b>${(+r.need).toFixed(0)} t</b> ${cur.F?'(siz kiritdingiz)':'(hisoblandi)'} · yuklama <b style="color:${bc}">${pct.toFixed(0)}%</b><div style="height:10px;background:#e6e9f2;border-radius:6px;margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${bc}"></div></div><div style="font-size:11px;color:#7a859f;margin-top:3px">80% gacha — xavfsiz · 100% gacha — zaxirasiz · undan ko'p — yetmaydi</div></div>`)+`Qolip: <b>${cur.L}×${cur.W}×${cur.H}</b> mm<br>Press balandligi: <b>${p.h0}–${p.h1}</b> mm · yurish ${p.s} mm<br>Pastki stol: <b>${f0(p.L)}×${f0(p.W)}</b> mm`;
+  $('modal').classList.add('on');cancelAnimationFrame(anim);const t0=performance.now();
+  const loop=now=>{draw(((now-t0)/1000));anim=requestAnimationFrame(loop)};anim=requestAnimationFrame(loop);
+}
+$('cl').onclick=()=>{$('modal').classList.remove('on');cancelAnimationFrame(anim)};
+$('modal').onclick=e=>{if(e.target===$('modal')){$('modal').classList.remove('on');cancelAnimationFrame(anim)}};
+const ease=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function state(t){ // gap (slide pastki yuzi bolsterdan), spacer, plateDx, X
+  const {p,r}=A,H=cur.H,s=p.s;let gap,sp=0,pdx=0,x=false;
+  if(r.s==='fit'||r.s==='force'){const T=3.2,u=(t%T)/T;
+    if(u<.12)gap=H+s;else if(u<.5)gap=lerp(H+s,H,ease((u-.12)/.38));else if(u<.68){gap=H;x=r.s==='force'}else gap=lerp(H,H+s,ease((u-.68)/.32))}
+  else if(r.s==='short'){const T=10,u=(t%T)/T,h0=p.h0,rec=r.rec;
+    if(u<.2){gap=lerp(h0+s,h0,ease(u/.2))}else if(u<.32){gap=h0;x=true}else if(u<.42){gap=lerp(h0,h0+s,ease((u-.32)/.1))}
+    else if(u<.56){gap=h0+s;sp=rec;pdx=-(cur.L+250)*(1-ease((u-.42)/.14))}
+    else if(u<.76){sp=rec;gap=lerp(h0+s,H+rec,ease((u-.56)/.2))}else if(u<.88){sp=rec;gap=H+rec}else{sp=rec;gap=lerp(H+rec,h0+s,ease((u-.88)/.12))}}
+  else if(r.s==='tall'){const T=3.4,u=(t%T)/T,top=p.h1+s,stop=H<p.h1+s?H:p.h1+s;
+    if(u<.1)gap=top;else if(u<.5)gap=lerp(top,stop,ease((u-.1)/.4));else{gap=stop;x=Math.floor(u*8)%2===0}}
+  else{gap=p.h1+s;x=Math.floor((t%1.4)/.7)===0}
+  return{gap,sp,pdx,x};
+}
+function draw(t){
+  const cv=$('cv'),g=cv.getContext('2d'),Wc=cv.width,Hc=cv.height;
+  const {p,r}=A,st=state(t);
+  const X=Math.max(p.L,cur.L)*1.0+400,bedH=Math.max(p.h1*.6,260),bt=90,zb=bedH+bt;
+  const slideT=Math.max(220,p.h1*.2),zup=zb+p.h1+p.s+slideT+140,crown=Math.max(420,p.h1*.4+340),Z=zup+crown;
+  const sc=Math.min((Wc-60)/X,(Hc-60)/Z),ox=Wc/2,oy=Hc-28;
+  const X0=-X/2,px=x=>ox+x*sc,py=z=>oy-z*sc;
+  g.clearRect(0,0,Wc,Hc);g.fillStyle='#f6f7fc';g.fillRect(0,0,Wc,Hc);
+  const bc=COL[p.b]||['#546888','#303e58'];
+  const rect=(x0,z0,x1,z1,c1,c2,stroke)=>{const gr=g.createLinearGradient(0,py(z1),0,py(z0));gr.addColorStop(0,c1);gr.addColorStop(1,c2||c1);g.fillStyle=gr;g.fillRect(px(x0),py(z1),(x1-x0)*sc,(z1-z0)*sc);if(stroke){g.strokeStyle='#46506a';g.lineWidth=1.2;g.strokeRect(px(x0),py(z1),(x1-x0)*sc,(z1-z0)*sc)}};
+  // soya
+  g.fillStyle='rgba(60,70,100,.18)';g.beginPath();g.ellipse(ox,oy+6,X*sc*.46,10,0,0,7);g.fill();
+  const hw=p.L/2+260,col=Math.max(X*.07,200);
+  // stanina
+  rect(-hw,0,hw,bedH,'#eef0f6','#c9cfdd',1);
+  rect(-hw,0,hw,bedH*.14,bc[1],bc[1]);
+  // ustunlar
+  if(p.c){rect(hw-col*1.3,bedH,hw,zup,'#eef0f6','#c9cfdd',1)}else{rect(-hw,bedH,-hw+col,zup,'#eef0f6','#c9cfdd',1);rect(hw-col,bedH,hw,zup,'#eef0f6','#c9cfdd',1)}
+  // bolster
+  rect(-p.L/2,bedH,p.L/2,zb,'#6c7388','#454b5e',1);
+  rect(-p.L/2,zb-24,p.L/2,zb,'#f4ce28','#dca914');
+  // plita
+  if(st.sp>0)rect(-cur.L/2-60+st.pdx,zb,cur.L/2+60+st.pdx,zb+st.sp,'#f2a02a','#c97a10',1);
+  // qolip
+  const dc=(r.s==='table'||r.s==='tall')?['#d85a5a','#a83a3a']:['#8e97ae','#5f6880'];
+  rect(-cur.L/2,zb+st.sp,cur.L/2,zb+st.sp+cur.H,dc[0],dc[1],1);
+  // slayd
+  const zs=zb+st.gap;
+  const gx0=p.c?-hw+col*.3:-hw+col,gx1=p.c?hw-col*1.4:hw-col;
+  [.2,.5,.8].forEach(k=>{const xx=gx0+(gx1-gx0)*k;rect(xx-18,zs+slideT,xx+18,zup-10,'#e6e9f1','#98a0b4',1)});
+  rect(gx0,zs,gx1,zs+slideT,'#dfe3ee','#aab2c6',1);
+  // kallak
+  rect(-hw,zup-60,hw,zup,'#eef0f6','#c9cfdd',1);
+  rect(-hw,zup,hw,zup+crown,bc[0],bc[1],1);
+  g.fillStyle='rgba(255,255,255,.95)';const lw=Math.min(hw*1.3*sc,360),lx=ox-lw/2,ly=py(zup+crown*.78);
+  g.beginPath();g.roundRect?g.roundRect(lx,ly,lw,crown*.5*sc,8):g.rect(lx,ly,lw,crown*.5*sc);g.fill();
+  g.fillStyle=bc[0];g.font='bold '+Math.max(13,lw/14)+'px system-ui';g.textAlign='center';g.fillText((p.b||'PRESS').toUpperCase(),ox,ly+crown*.22*sc+4);
+  g.fillStyle='#3b4560';g.font=Math.max(11,lw/20)+'px system-ui';g.fillText(p.n.replace(p.b,'').trim()+' | '+p.t+' t',ox,ly+crown*.4*sc+2);
+  // o'lcham chizig'i
+  g.strokeStyle='#1f3864';g.fillStyle='#1f3864';g.lineWidth=1.5;g.font='12px system-ui';g.textAlign='left';
+  const xr=px(hw)+8;
+  g.beginPath();g.moveTo(xr,py(zb));g.lineTo(xr,py(zb+st.gap));g.stroke();
+  // X
+  if(st.x){g.strokeStyle='#e02626';g.lineWidth=14;g.lineCap='round';const cx=ox,cy=py(zb+cur.H/2+st.sp)-0;g.beginPath();g.moveTo(cx-50,cy-50);g.lineTo(cx+50,cy+50);g.moveTo(cx-50,cy+50);g.lineTo(cx+50,cy-50);g.stroke();g.lineCap='butt'}
+}
+/* saqlangan qiymatlar */
+try{const q=JSON.parse(localStorage.getItem('q')||'null');if(q){['L','W','H','T','P','M','F'].forEach(k=>{if(q[k]!=null)$(k).value=q[k]})}}catch(e){}
+$('go').onclick=run;
+['L','W','H','T','P','F'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter')run()}));
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
+</script>
+</body>
+</html>
